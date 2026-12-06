@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Manager - My Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><b>Student Manager</b><button class="grey" onclick="logout()">Log out</button></nav>
+<main>
+  <div class="card"><h2 id="name"></h2><p id="info"></p><div id="stats"></div></div>
+  <div class="card"><h2>My results</h2><div id="res"></div></div>
+  <div class="card"><h2>Fee payments</h2><div id="pay"></div></div>
+  <div class="card"><h2>Update my details</h2>
+    <div class="row">
+      <select id="k">
+        <option value="name">Name</option>
+        <option value="email">Email</option>
+        <option value="phone">Phone</option>
+        <option value="password">Password</option>
+      </select>
+      <input id="v" placeholder="New value">
+      <button onclick="upd()">Save change</button>
+    </div>
+  </div>
+</main>
+<div id="msg"></div>
+<script src="app.js"></script>
+<script>
+need('student');
+const id=localStorage.getItem('id');
+async function load(){
+  const d=await get('/get-details/'+id);
+  $('name').textContent=d.name;
+  $('info').textContent='Roll no: '+(d.rollNo||'-')+' | Course: '+(d.course||'-')+' | '+d.email+' | '+(d.phone||'-');
+  $('stats').innerHTML=statsHTML(d);
+  $('res').innerHTML=resultsHTML(await get('/results/'+id));
+  $('pay').innerHTML=paymentsHTML(await get('/payments/'+id));
+}
+async function upd(){
+  toast(await post('/update',{id:+id,key:$('k').value,value:$('v').value}));
+  $('v').value='';
+  load();
+}
+load();
+</script>
+</body>
+</html>

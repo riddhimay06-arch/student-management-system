@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Manager - Activity history</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><b>Student Manager</b><span class="row"><a href="admin.html">Back to students</a><button class="grey" onclick="logout()">Log out</button></span></nav>
+<main>
+  <div class="card"><h2>Activity history</h2>
+    <div class="wrap"><table>
+      <tr><th>Date</th><th>Activity</th></tr>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+</main>
+<div id="msg"></div>
+<script src="app.js"></script>
+<script>
+need('admin');
+get('/histories').then(l=>{
+  $('rows').innerHTML=l.slice().reverse().map(h=>`<tr><td>${esc(fmt(h.date))}</td><td>${esc(h.description)}</td></tr>`).join('')
+    ||'<tr><td colspan="2">No activity yet.</td></tr>';
+});
+</script>
+</body>
+</html>

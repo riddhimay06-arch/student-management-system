@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Manager - Admin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><b>Student Manager</b><span class="row"><a href="history.html">Activity history</a><button class="grey" onclick="logout()">Log out</button></span></nav>
+<main>
+  <div class="card" id="add"><h2>Add a student</h2>
+    <div class="row">
+      <input id="n" placeholder="Full name">
+      <input id="un" placeholder="Username">
+      <input id="pw" placeholder="Password">
+      <input id="em" placeholder="Email">
+      <input id="ro" placeholder="Roll no">
+      <input id="co" placeholder="Course">
+      <input id="ph" placeholder="Phone">
+      <input id="tf" type="number" placeholder="Total fee">
+      <button onclick="addS()">Add student</button>
+    </div>
+  </div>
+
+  <div class="card"><h2>Students</h2>
+    <div class="row" style="margin-bottom:12px">
+      <input id="q" placeholder="Search by name" oninput="list()">
+      <select id="sb" onchange="list()">
+        <option value="name">Sort by name</option>
+        <option value="rollNo">Sort by roll no</option>
+        <option value="course">Sort by course</option>
+        <option value="totalFee">Sort by total fee</option>
+        <option value="paidFee">Sort by paid fee</option>
+      </select>
+      <select id="od" onchange="list()">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+    </div>
+    <div class="wrap"><table>
+      <tr><th>Roll no</th><th>Name</th><th>Course</th><th>Pending fee</th><th></th></tr>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="det" style="display:none">
+    <h2 id="dn"></h2>
+    <div id="ds"></div>
+    <h2 style="margin-top:18px">Record a fee payment</h2>
+    <div class="row"><input id="amt" type="number" placeholder="Amount"><button onclick="payF()">Record payment</button></div>
+    <h2 style="margin-top:18px">Add a result</h2>
+    <div class="row">
+      <input id="sj" placeholder="Subject">
+      <input id="sm" type="number" placeholder="Semester">
+      <input id="mk" type="number" placeholder="Marks">
+      <input id="mm" type="number" placeholder="Out of">
+      <button onclick="addR()">Add result</button>
+    </div>
+    <h2 style="margin-top:18px">Results</h2><div id="dr"></div>
+    <h2 style="margin-top:18px">Payments</h2><div id="dp"></div>
+  </div>
+</main>
+<div id="msg"></div>
+<script src="app.js"></script>
+<script>
+need('admin');
+const aid=localStorage.getItem('id');
+let cur=null;
+
+async function addS(){
+  const b={name:$('n').value,username:$('un').value,password:$('pw').value,email:$('em').value,
+           rollNo:$('ro').value,course:$('co').value,phone:$('ph').value,totalFee:+$('tf').value||0,paidFee:0};
+  const r=await post('/add/'+aid,b);
+  toast(r);
+  if(r.includes('success')){document.querySelectorAll('#add input').forEach(i=>i.value='');list();}
+}
+
+async function list(){
+  const k=$('q').value.trim();
+  const s=k?await get('/users/'+encodeURIComponent(k)):await get('/users?sortBy='+$('sb').value+'&order='+$('od').value);
+  $('rows').innerHTML=s.map(u=>`<tr><td>${esc(u.rollNo)}</td><td>${esc(u.name)}</td><td>${esc(u.course)}</td>
+    <td>${rs(u.totalFee-u.paidFee)}</td>
+    <td><button onclick="openS(${u.id})">Open</button> <button class="red" onclick="rm(${u.id})">Delete</button></td></tr>`).join('')
+    ||'<tr><td colspan="5">No students found.</td></tr>';
+}
+
+async function openS(id){
+  cur=id;
+  $('det').style.display='block';
+  const d=await get('/get-details/'+id);
+  $('dn').textContent=d.name+' ('+(d.rollNo||'-')+')';
+  $('ds').innerHTML=statsHTML(d);
+  $('dr').innerHTML=resultsHTML(await get('/results/'+id));
+  $('dp').innerHTML=paymentsHTML(await get('/payments/'+id));
+  $('det').scrollIntoView({behavior:'smooth'});
+}
+
+async function payF(){
+  toast(await post('/pay',{id:cur,amount:+$('amt').value}));
+  $('amt').value='';
+  openS(cur);list();
+}
+
+async function addR(){
+  toast(await post('/add-result',{userId:cur,subject:$('sj').value,semester:+$('sm').value,marks:+$('mk').value,maxMarks:+$('mm').value}));
+  ['sj','sm','mk','mm'].forEach(i=>$(i).value='');
+  openS(cur);
+}
+
+async function rm(id){
+  if(!confirm('Delete this student?'))return;
+  toast(await del('/delete-user/'+id+'/admin/'+aid));
+  $('det').style.display='none';
+  list();
+}
+list();
+</script>
+</body>
+</html>

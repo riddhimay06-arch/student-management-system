@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Manager - Sign up</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="card login">
+  <h2>Create an account</h2>
+  <input id="n" placeholder="Full name">
+  <input id="un" placeholder="Username">
+  <input id="em" placeholder="Email">
+  <input id="pw" type="password" placeholder="Password">
+  <select id="r">
+    <option value="student">Student</option>
+    <option value="admin">Admin</option>
+  </select>
+  <input id="ro" placeholder="Roll no (students)">
+  <input id="co" placeholder="Course (students)">
+  <input id="ph" placeholder="Phone (students)">
+  <button onclick="signup()">Sign up</button>
+  <a href="login.html">Already have an account? Log in</a>
+</div>
+<div id="msg"></div>
+<script src="app.js"></script>
+<script>
+async function signup(){
+  const b={name:$('n').value.trim(),username:$('un').value.trim(),email:$('em').value.trim(),password:$('pw').value,
+           role:$('r').value,rollNo:$('ro').value,course:$('co').value,phone:$('ph').value};
+  if(!b.name||!b.username||!b.email||!b.password){toast('Fill in name, username, email and password.');return;}
+  const res=await post('/register',b);
+  if(/success|registered/i.test(res)){
+    toast('Account created. Redirecting to login...');
+    setTimeout(()=>location.href='login.html',1200);
+  } else {
+    console.log('Signup response:',res);
+    toast('Signup failed: '+res.slice(0,150));
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Manager - Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="card login">
+  <h2>Student Manager</h2>
+  <input id="u" placeholder="Username">
+  <input id="p" type="password" placeholder="Password">
+  <select id="r">
+    <option value="student">Student</option>
+    <option value="admin">Admin</option>
+  </select>
+  <button onclick="login()">Log in</button>
+  <a href="signup.html">New here? Sign up</a>
+</div>
+<div id="msg"></div>
+<script src="app.js"></script>
+<script>
+async function login(){
+  const role=$('r').value;
+  const res=await post('/login',{username:$('u').value,password:$('p').value,role});
+  if(/^\d+$/.test(res)){
+    localStorage.setItem('id',res);
+    localStorage.setItem('role',role);
+    location.href=role==='admin'?'admin.html':'student.html';
+  } else toast(res);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+</script>
+</body>
+</html>
